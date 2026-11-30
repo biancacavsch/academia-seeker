@@ -141,8 +141,7 @@ def get_academic_collectors(config: dict = None):
         if src.get("enabled", True):
             enabled.append(get_collector(src["name"], src, cfg))
     if (cfg.get("academic_search", {}) or {}).get("enabled", False):
-        collector = SearchAcademicCollector()
-        collector.cfg = cfg.get("academic_search", {})
+        collector = SearchAcademicCollector(cfg.get("academic_search", {}))
         enabled.append(collector)
     return enabled
 

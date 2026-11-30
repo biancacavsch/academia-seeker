@@ -261,6 +261,9 @@ def overlay_from_form(form) -> tuple[dict, list[str]]:
                     continue
                 chosen = form.getlist(key)
                 chosen = [c for c in chosen if c in spec[3]]
+                # Só "engines" é multi-select; os demais selects são escalares.
+                if field != "engines":
+                    chosen = chosen[0] if chosen else ""
                 _put(overlay, f"{section}.{field}", chosen)
             elif key.startswith("list:"):
                 path = key.split(":", 1)[1]

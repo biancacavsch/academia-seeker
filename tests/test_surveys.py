@@ -223,3 +223,40 @@ def test_configuracoes_separadas_por_escopo():
     assert any(s["scope"] == "academic" for s in view["sources"])
     assert any(s["scope"] == "professional" for s in view["sources"])
     assert any(g["scope"] == "professional" for g in view["groups"])
+
+
+def test_coletor_academico_usa_queries_do_levantamento():
+    from collectors.registry import get_academic_collectors
+
+    cfg = {
+        "academic_sources": [],
+        "academic_search": {
+            "enabled": True,
+            "queries": {"bolsas_pt": ["doutorado direto"]},
+        },
+    }
+    search = [c for c in get_academic_collectors(cfg)
+              if c.name == "search_academic"][0]
+    assert search.queries == {"bolsas_pt": ["doutorado direto"]}
+
+
+def test_selects_escalares_nao_viram_lista():
+    from web import settings
+
+    form = _Form({
+        "sel:academic_search:timelimit": "m",
+        "sel:academic_search:engines": ["ddgs", "marginalia"],
+        "sel:estagio_search:timelimit": "w",
+    })
+    overlay, errors = settings.overlay_from_form(form)
+    assert errors == []
+    assert overlay["academic_search"]["timelimit"] == "m"
+    assert overlay["academic_search"]["engines"] == ["ddgs", "marginalia"]
+    assert overlay["estagio_search"]["timelimit"] == "w"
+
+
+def test_coletor_aceita_timelimit_em_lista():
+    from collectors.search_academic import SearchAcademicCollector
+
+    c = SearchAcademicCollector({"timelimit": ["m"], "engines": ["ddgs"]})
+    assert c.timelimit == "m"

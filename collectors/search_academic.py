@@ -90,11 +90,15 @@ CALL_TITLE_MARKERS = (
 class SearchAcademicCollector(BaseCollector):
     name = "search_academic"
 
-    def __init__(self):
+    def __init__(self, cfg: dict | None = None):
         super().__init__()
-        self.cfg = CONFIG.get("academic_search", {})
+        # cfg explícito = configuração do levantamento; sem ele, usa a global.
+        self.cfg = cfg if cfg is not None else CONFIG.get("academic_search", {})
         self.engines = self.cfg.get("engines", ["ddgs"])
-        self.timelimit = self.cfg.get("timelimit", "m")
+        timelimit = self.cfg.get("timelimit", "m")
+        if isinstance(timelimit, (list, tuple)):
+            timelimit = timelimit[0] if timelimit else None
+        self.timelimit = timelimit or None
         self.max_results = self.cfg.get("max_results_per_query", 10)
         self.budget = self.cfg.get("page_budget", 100)
         self.delay = self.cfg.get("request_delay", 2.0)
